@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0B132B" />
+  <title>Solar Service — O&M Pure Service CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Extra-Large Outdoor-Friendly Font Scale */
+    html {
+      font-size: 18px;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    .alert-pulse { animation: pulse-ring 2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+  <!-- SECURE ROLE-BASED LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0B132B] via-slate-900 to-slate-800">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-[#0B132B] flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="14" rx="2" />
+            <path d="M3 10h18M9 4v14M15 4v14M8 21h8M12 18v3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-2xl text-slate-900 leading-tight">Solar Service</h1>
+          <p class="text-sm font-semibold text-amber-600">O&M Pure Service CRM • Secure Login</p>
+        </div>
+      </div>
+
+      <div id="login-cloud-status" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">
+        <span class="flex items-center gap-2">
+          <span id="login-sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="login-sync-text">Connecting Cloud Sync...</span>
+        </span>
+        <span class="text-slate-500">v5.0 RBAC</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-5">
+        <div>
+          <label class="block text-base font-bold text-slate-800 mb-2">Select User Profile *</label>
+          <select id="login-role" onchange="clearLoginError()" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0B132B] text-base font-semibold bg-white text-slate-900">
+            <option value="Coordinator">Coordinator (Admin Access)</option>
+            <option value="Anandu Krishnan">Anandu Krishnan (Technician)</option>
+            <option value="Visakh">Visakh (Technician)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-base font-bold text-slate-800">Password *</label>
+            <button type="button" onclick="fillDemoPassword()" class="text-xs font-bold text-indigo-600 hover:underline px-2 py-1 rounded-lg bg-indigo-50">
+              Demo Fill Password
+            </button>
+          </div>
+          <div class="relative">
+            <input type="password" id="login-password" oninput="clearLoginError()" required placeholder="Enter password..." class="w-full px-4 py-3.5 pr-14 rounded-2xl border-2 border-slate-200 focus:border-[#0B132B] text-base font-medium" />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-3.5 text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">
+              Show
+            </button>
+          </div>
+          <p id="login-error" class="hidden text-sm font-bold text-rose-600 mt-2">Incorrect password. Please try again.</p>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-[#0B132B] hover:bg-slate-800 text-white font-bold text-lg shadow-lg transition">
+          Login to Solar Service
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+        <p class="font-semibold text-slate-700">Default Passwords (Editable by Coordinator):</p>
+        <p>• Coordinator: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">admin123</code> | Anandu: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">anandu123</code> | Visakh: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">visakh123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL (HIDDEN UNTIL LOGGED IN) -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row pb-28 lg:pb-0">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-80 bg-[#0B132B] text-white shrink-0 border-r border-slate-800 z-30">
+      <div class="px-6 py-5 flex items-center gap-3.5 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#0B132B] flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="14" rx="2" />
+            <path d="M3 10h18M9 4v14M15 4v14M8 21h8M12 18v3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-xl text-white leading-tight">Solar Service</h1>
+          <p class="text-xs font-medium text-amber-400 mt-0.5">O&M Pure Service CRM</p>
+        </div>
+      </div>
+
+      <!-- Logged-in User Profile Card -->
+      <div class="px-5 pt-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-400 uppercase">Logged In As</p>
+              <p id="sidebar-user-name" class="text-base font-bold text-white mt-0.5">Coordinator</p>
+              <span id="sidebar-user-role" class="inline-block mt-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-400/20 text-amber-300">Admin Access</span>
+            </div>
+            <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">
+              Logout
+            </button>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span id="sidebar-mode-label" class="text-xs font-semibold text-slate-200">Auto-Send WA: ON</span>
+            </div>
+            <button onclick="toggleDispatchMode()" class="admin-only text-xs font-bold text-amber-400 hover:underline px-1.5 py-0.5">Switch</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 py-5 space-y-2 overflow-y-auto">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-semibold bg-white/10 text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            O&M Dashboard
+          </span>
+        </button>
+
+        <button onclick="switchTab('downcalls')" data-tab="downcalls" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            Downcalls
+          </span>
+          <span id="badge-downcalls" class="px-2.5 py-0.5 text-xs font-bold bg-rose-600 text-white rounded-md">2</span>
+        </button>
+
+        <button onclick="switchTab('pm')" data-tab="pm" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            Preventive Maint.
+          </span>
+          <span id="badge-pm" class="px-2.5 py-0.5 text-xs font-bold bg-sky-500/20 text-sky-300 rounded-md">3</span>
+        </button>
+
+        <button onclick="switchTab('cleaning')" data-tab="cleaning" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Panel Cleaning
+          </span>
+          <span id="badge-cleaning" class="px-2.5 py-0.5 text-xs font-bold bg-amber-400 text-slate-950 rounded-md">2</span>
+        </button>
+
+        <button onclick="switchTab('team')" data-tab="team" class="admin-only nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Admin & Passwords
+          </span>
+        </button>
+
+        <button onclick="switchTab('portal')" data-tab="portal" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M3 14h7v7H3z"/></svg>
+            Site / Fault Portal
+          </span>
+          <span class="px-2 py-0.5 text-xs font-bold bg-emerald-500/20 text-emerald-300 rounded">AUTO</span>
+        </button>
+      </nav>
+
+      <div class="p-4 m-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400 uppercase">Active Fleet</p>
+          <p class="text-xl font-bold text-white mt-0.5">549 Plants</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-semibold">Cloud Live</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- MOBILE HEADER -->
+      <header class="lg:hidden bg-[#0B132B] text-white px-4 py-3.5 sticky top-0 z-30 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-[#0B132B] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="14" rx="2" />
+              <path d="M3 10h18M9 4v14M15 4v14" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight">Solar Service</h1>
+            <p id="mob-user-badge" class="text-xs text-amber-300 font-semibold">Coordinator</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleNotificationDrawer()" class="relative p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="mob-notif-count" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+          </button>
+          <button onclick="handleLogout()" class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-rose-300">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <!-- TOP COMMAND BAR -->
+      <div class="bg-white border-b border-slate-200 px-5 lg:px-8 py-4 lg:py-5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+        <div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 id="page-title" class="text-2xl lg:text-3xl font-extrabold text-slate-900">O&M Service Dashboard</h2>
+            <span id="cloud-sync-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span id="cloud-sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span id="cloud-sync-label">Cloud Synced</span>
+            </span>
+          </div>
+          <p id="page-subtitle" class="text-base text-slate-600 mt-1">Role-secured O&M operations, editable alarms & live WhatsApp alerts</p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap w-full sm:w-auto">
+          <!-- Admin-Only Dispatch Mode Toggle -->
+          <button onclick="toggleDispatchMode()" id="header-mode-btn" class="admin-only inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm font-bold text-slate-800 transition">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="header-mode-text">Auto-Send WA</span>
+          </button>
+
+          <!-- Sound Toggle -->
+          <button onclick="toggleSoundAlert()" class="hidden sm:inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
+            <span id="sound-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="sound-label">Alarm ON</span>
+          </button>
+
+          <!-- Live Alerts Bell -->
+          <button onclick="toggleNotificationDrawer()" class="hidden lg:inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-800 transition">
+            <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Live Alerts</span>
+            <span id="desk-notif-count" class="px-2 py-0.5 text-xs font-bold bg-rose-600 text-white rounded-md">2</span>
+          </button>
+
+          <!-- Simulate Site Fault -->
+          <button onclick="simulateIncomingSiteComplaint()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold transition shadow-sm">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Simulate Fault
+          </button>
+
+          <!-- + Log Downcall -->
+          <button onclick="openDowncallModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm">
+            <span>+ Log Downcall</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- INCOMING SITE ALARM BANNER -->
+      <div id="live-alert-banner" class="hidden mx-5 lg:mx-8 mt-5 bg-rose-600 text-white rounded-2xl p-5 shadow-lg border border-rose-300 alert-pulse">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 text-xs font-bold uppercase bg-white text-rose-700 rounded-md">Incoming Site Alarm</span>
+                <span id="banner-time" class="text-sm text-rose-100 font-medium">Just now</span>
+              </div>
+              <h3 id="banner-title" class="font-bold text-lg lg:text-xl mt-1.5">Inverter Grid Fault — DEEPA CONN. (3 kW, Udayamperoor)</h3>
+              <p id="banner-sub" class="text-base text-rose-100 mt-1">Verify alarm or dispatch WhatsApp alert to Technician & Coordinator.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="banner-edit-btn" onclick="" class="admin-only px-4 py-3 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-sm font-bold shadow-sm">
+              Edit Alarm
+            </button>
+            <button id="banner-false-btn" onclick="" class="admin-only px-4 py-3 rounded-xl bg-rose-800 hover:bg-rose-900 text-white border border-rose-400/50 text-sm font-bold">
+              False Alarm
+            </button>
+            <a id="banner-wa-tech" href="#" target="_blank" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm">
+              WA Tech
+            </a>
+            <a id="banner-wa-coord" href="#" target="_blank" class="px-4 py-3 rounded-xl bg-[#0B132B] hover:bg-slate-900 text-white text-sm font-bold shadow-sm">
+              WA Coord
+            </a>
+            <button onclick="dismissAlertBanner()" class="px-3.5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-base font-bold">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="flex-1 p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- TAB 1: O&M DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Total Plants</span>
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2"/></svg>
+              </div>
+              <p class="text-4xl font-extrabold text-slate-900 mt-2">549</p>
+              <p class="text-sm text-emerald-600 font-semibold mt-1">Active AMC Fleet</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-rose-200 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-600 uppercase tracking-wide">Active Downcalls</span>
+                <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              </div>
+              <p id="kpi-downcalls" class="text-4xl font-extrabold text-rose-600 mt-2">2</p>
+              <p class="text-sm text-slate-500 font-medium mt-1">Live Cloud Synced</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-sky-200 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sky-700 uppercase tracking-wide">Due PM Visits</span>
+                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </div>
+              <p id="kpi-pm" class="text-4xl font-extrabold text-sky-700 mt-2">3</p>
+              <p class="text-sm text-slate-500 font-medium mt-1">Anandu & Visakh</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-700 uppercase tracking-wide">3rd-Party Cleaning</span>
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <p id="kpi-cleaning" class="text-4xl font-extrabold text-amber-600 mt-2">2</p>
+              <p class="text-sm text-slate-500 font-medium mt-1">External Vendors</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm col-span-2 md:col-span-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wide">Resolved Today</span>
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <p id="kpi-resolved" class="text-4xl font-extrabold text-emerald-600 mt-2">1</p>
+              <p class="text-sm text-slate-500 font-medium mt-1">Closed & Verified</p>
+            </div>
+          </div>
+
+          <!-- Role Status & Quick Actions Banner -->
+          <div class="bg-[#0B132B] rounded-2xl p-6 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 shadow-md">
+            <div class="space-y-1.5">
+              <span id="dash-role-pill" class="inline-block px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold">Coordinator Admin Mode</span>
+              <h3 id="dash-welcome-title" class="font-bold text-xl lg:text-2xl">Welcome, Coordinator — Full Edit & Dispatch Control</h3>
+              <p id="dash-welcome-desc" class="text-base text-slate-300 max-w-3xl leading-relaxed">
+                Verify incoming telemetry alarms, edit complaint details, mark wrong alerts as False Alarm, or manage passwords and WhatsApp API settings.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button onclick="switchTab('downcalls')" class="px-5 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-base transition">
+                Open Downcalls
+              </button>
+              <button onclick="switchTab('team')" class="admin-only px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-base transition">
+                Admin & Passwords
+              </button>
+            </div>
+          </div>
+
+          <!-- Dashboard Split Lists -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-900 text-base uppercase tracking-wider">Active Downcalls & Alarms</h3>
+                <button onclick="switchTab('downcalls')" class="text-base font-bold text-rose-600 hover:underline">View All →</button>
+              </div>
+              <div id="dashboard-downcalls-list" class="divide-y divide-slate-100"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-900 text-base uppercase tracking-wider">3rd Party Panel Cleaning</h3>
+                <button onclick="switchTab('cleaning')" class="text-base font-bold text-amber-600 hover:underline">View All →</button>
+              </div>
+              <div id="dashboard-cleaning-list" class="divide-y divide-slate-100"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: ACTIVE DOWNCALLS / SITE COMPLAINTS -->
+        <section id="tab-downcalls" class="tab-content hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="relative flex-1">
+              <input type="text" id="downcall-search" oninput="renderDowncalls()" placeholder="Search ID, customer, location, or technician..." class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              <svg class="w-5 h-5 text-slate-400 absolute left-4 top-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </div>
+            <select id="downcall-filter" onchange="renderDowncalls()" class="px-4 py-3.5 rounded-xl border border-slate-200 text-base font-bold bg-slate-50 text-slate-800">
+              <option value="ALL">All Complaints</option>
+              <option value="Open / Active">Open / Active</option>
+              <option value="Resolved">Resolved</option>
+              <option value="False Alarm">False Alarm</option>
+            </select>
+          </div>
+
+          <div id="downcalls-container" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 3: PREVENTIVE MAINTENANCE (PM) -->
+        <section id="tab-pm" class="tab-content hidden space-y-5">
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold">In-House Technicians: Anandu Krishnan & Visakh</span>
+              <h3 class="font-bold text-slate-900 text-xl mt-2">Preventive Maintenance (PM) Tracker</h3>
+              <p class="text-base text-slate-600 mt-0.5">Inverter diagnostics, earthing & string audits (+90 days cycle).</p>
+            </div>
+            <button onclick="openPmModal()" class="admin-only px-5 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shrink-0 shadow-sm">
+              + Add PM Schedule
+            </button>
+          </div>
+
+          <div id="pm-container" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 4: PANEL CLEANING (3RD PARTY AGENCIES) -->
+        <section id="tab-cleaning" class="tab-content hidden space-y-5">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-amber-200 text-amber-950 text-xs font-bold">Outsourced 3rd Party Agencies</span>
+              <h3 class="font-bold text-slate-900 text-xl mt-2">Panel Cleaning Tracker (3rd Party)</h3>
+              <p class="text-base text-slate-700 mt-0.5">Assign panel washing to 3rd-party vendors and send WhatsApp work orders.</p>
+            </div>
+            <div class="admin-only flex items-center gap-3 flex-wrap shrink-0">
+              <button onclick="openVendorModal()" class="px-4 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-amber-300 text-slate-900 font-bold text-base shadow-sm">
+                + Add Vendor
+              </button>
+              <button onclick="openCleaningModal()" class="px-5 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-base shadow-sm">
+                + Schedule Cleaning
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Registered 3rd Party Cleaning Agencies</span>
+              <button onclick="switchTab('team')" class="admin-only text-sm font-bold text-amber-600 hover:underline">Manage Vendors</button>
+            </div>
+            <div id="vendor-pills-container" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <div id="cleaning-container" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 5: ADMIN, PASSWORDS, TEAM & WA SETTINGS (COORDINATOR ONLY) -->
+        <section id="tab-team" class="tab-content hidden space-y-6">
+          <!-- Login Passwords Management -->
+          <div class="bg-white rounded-2xl border-2 border-[#0B132B]/15 p-6 space-y-5 shadow-sm">
+            <div class="border-b border-slate-100 pb-4">
+              <span class="px-3 py-1 rounded-lg bg-[#0B132B] text-amber-400 text-xs font-bold">Security & Access Control</span>
+              <h3 class="font-extrabold text-slate-900 text-xl mt-2">User Login Passwords</h3>
+              <p class="text-base text-slate-600 mt-0.5">Change passwords for Coordinator, Anandu Krishnan, or Visakh. Syncs immediately across all devices.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-base font-bold text-slate-800 mb-1.5">Coordinator (Admin) Password</label>
+                <input type="text" id="pwd-coordinator" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base font-semibold" />
+              </div>
+              <div>
+                <label class="block text-base font-bold text-slate-800 mb-1.5">Anandu Krishnan Password</label>
+                <input type="text" id="pwd-anandu" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base font-semibold" />
+              </div>
+              <div>
+                <label class="block text-base font-bold text-slate-800 mb-1.5">Visakh Password</label>
+                <input type="text" id="pwd-visakh" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base font-semibold" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="savePasswords()" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-bold shadow-sm">
+                Update & Sync Passwords
+              </button>
+            </div>
+          </div>
+
+          <!-- Coordinator & Alert Automation Settings -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-xl">Coordinator WhatsApp Alerts & Automation</h3>
+                <p class="text-base text-slate-600 mt-0.5">Coordinator receives all site alarms, PM updates, and 3rd-party cleaning alerts.</p>
+              </div>
+              <div class="flex items-center gap-2.5 bg-slate-100 p-2 rounded-xl">
+                <span class="text-xs font-bold text-slate-700 pl-1">Site Alarm Mode:</span>
+                <button onclick="toggleDispatchMode()" id="settings-mode-btn" class="px-4 py-2.5 rounded-lg bg-[#0B132B] text-white text-xs font-bold">
+                  Auto-Send WA Immediately
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-base font-bold text-slate-800 mb-1.5">Coordinator Name</label>
+                <input type="text" id="coord-name" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base font-medium" />
+              </div>
+              <div>
+                <label class="block text-base font-bold text-slate-800 mb-1.5">WhatsApp Number (with 91)</label>
+                <input type="text" id="coord-phone" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base font-medium" />
+              </div>
+              <div>
+                <label class="block text-base font-bold text-slate-800 mb-1.5">CallMeBot API Key (Auto-Send)</label>
+                <input type="text" id="coord-apikey" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base font-medium" placeholder="Enter CallMeBot API Key" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="saveCoordinator()" class="px-6 py-3.5 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white text-base font-bold shadow-sm">
+                Save Coordinator Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- In-House Technicians -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-lg">In-House Technicians</h3>
+                  <p class="text-sm text-slate-500 mt-0.5">Edit phone numbers or CallMeBot API keys.</p>
+                </div>
+                <button onclick="openTechModal()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                  + Add Tech
+                </button>
+              </div>
+              <div id="tech-list-container" class="space-y-3"></div>
+            </div>
+
+            <!-- 3rd Party Panel Cleaning Vendors -->
+            <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-lg">3rd Party Cleaning Vendors</h3>
+                  <p class="text-sm text-slate-500 mt-0.5">External panel washing partners.</p>
+                </div>
+                <button onclick="openVendorModal()" class="px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold">
+                  + Add Vendor
+                </button>
+              </div>
+              <div id="vendor-list-container" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: SITE / CUSTOMER COMPLAINT PORTAL -->
+        <section id="tab-portal" class="tab-content hidden">
+          <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md">
+            <div class="bg-[#0B132B] p-6 text-white">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">Live Site & Customer Fault Link</span>
+                <button onclick="copyPortalUrl()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold">Copy Link</button>
+              </div>
+              <h3 class="font-bold text-2xl mt-3">Log Solar Plant Fault / Complaint</h3>
+              <p class="text-base text-slate-300 mt-1">Triggers live sound + visual alert in Solar Service CRM and routes WhatsApp alerts.</p>
+            </div>
+
+            <form onsubmit="handleCustomerPortalSubmit(event)" class="p-6 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-base font-bold text-slate-700 mb-1.5">Customer / Site Name *</label>
+                  <input type="text" id="portal-customer" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., DEEPA CONN." />
+                </div>
+                <div>
+                  <label class="block text-base font-bold text-slate-700 mb-1.5">Capacity & Location *</label>
+                  <input type="text" id="portal-location" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., 3 kW • Udayamperoor" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-base font-bold text-slate-700 mb-1.5">Customer Phone *</label>
+                  <input type="tel" id="portal-phone" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="9847012345" />
+                </div>
+                <div>
+                  <label class="block text-base font-bold text-slate-700 mb-1.5">Fault Category *</label>
+                  <select id="portal-fault-type" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white">
+                    <option value="Inverter Red Light / Grid Fault">Inverter Red Light / Grid Fault</option>
+                    <option value="Zero Generation / System Off">Zero Generation / System Off</option>
+                    <option value="ACDB / DCDB Breaker Tripping">ACDB / DCDB Breaker Tripping</option>
+                    <option value="Low Generation / Dust Issue">Low Generation / Dust Issue</option>
+                    <option value="Wi-Fi Logger Offline">Wi-Fi Logger Offline</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-base font-bold text-slate-700 mb-1.5">Assign Technician *</label>
+                <select id="portal-tech" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white"></select>
+              </div>
+
+              <div>
+                <label class="block text-base font-bold text-slate-700 mb-1.5">Error Code / Notes</label>
+                <textarea id="portal-notes" rows="2" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="Optional error code or details..."></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-lg shadow-sm">
+                Submit Complaint & Trigger Live Alert
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around py-2.5 px-1 shadow-lg">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center py-1.5 px-2.5 text-[#0B132B] font-bold text-xs">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button onclick="switchTab('downcalls')" data-tab="downcalls" class="mob-nav-btn relative flex flex-col items-center py-1.5 px-2.5 text-slate-500 font-medium text-xs">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Downcalls</span>
+        <span id="mob-badge-downcalls" class="absolute top-0.5 right-2 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+      </button>
+      <button onclick="switchTab('pm')" data-tab="pm" class="mob-nav-btn flex flex-col items-center py-1.5 px-2.5 text-slate-500 font-medium text-xs">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>PM</span>
+      </button>
+      <button onclick="switchTab('cleaning')" data-tab="cleaning" class="mob-nav-btn flex flex-col items-center py-1.5 px-2.5 text-slate-500 font-medium text-xs">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        <span>Cleaning</span>
+      </button>
+      <button onclick="switchTab('team')" data-tab="team" class="admin-only mob-nav-btn flex flex-col items-center py-1.5 px-2.5 text-slate-500 font-medium text-xs">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- SLIDE-OVER LIVE NOTIFICATION DRAWER -->
+  <div id="notif-drawer-backdrop" onclick="toggleNotificationDrawer()" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+  <aside id="notif-drawer" class="hidden fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col border-l border-slate-200">
+    <div class="p-5 bg-[#0B132B] text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <div>
+          <h3 class="font-bold text-lg">Live Notification Feed</h3>
+          <p class="text-xs text-slate-300">Site alarms & WhatsApp dispatch log</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="clearLiveNotifications()" class="admin-only px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Clear</button>
+        <button onclick="toggleNotificationDrawer()" class="p-1.5 text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+    </div>
+    <div id="live-notif-list" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
+  </aside>
+
+  <!-- MODAL: ADD / EDIT DOWNCALL / SITE COMPLAINT -->
+  <div id="downcall-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="dc-modal-title" class="font-bold text-xl text-slate-900">Log New Downcall</h3>
+        <button onclick="closeModal('downcall-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <form onsubmit="handleSaveDowncall(event)" class="space-y-4">
+        <input type="hidden" id="dc-edit-id" value="" />
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Customer / Site Name *</label>
+          <input type="text" id="dc-customer" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., DEEPA CONN." />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Capacity *</label>
+            <input type="text" id="dc-kw" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="3 kW" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Location *</label>
+            <input type="text" id="dc-location" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="Udayamperoor" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Phone</label>
+            <input type="tel" id="dc-phone" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="9847000000" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Fault / Issue Description *</label>
+          <input type="text" id="dc-issue" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., Inverter Grid Fault" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Assigned Technician *</label>
+            <select id="dc-tech" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Status *</label>
+            <select id="dc-status" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white font-semibold">
+              <option value="Open">Open</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="False Alarm">False Alarm (Dismissed)</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Remarks / Verification Note</label>
+          <input type="text" id="dc-notes" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., Verified via inverter portal" />
+        </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <input type="checkbox" id="dc-send-wa" checked class="w-5 h-5 rounded border-slate-300" />
+          <label for="dc-send-wa" class="text-base text-slate-700 font-medium">Send WhatsApp alert to Technician & Coordinator on save</label>
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('downcall-modal')" class="px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-600">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-base font-bold">
+            Save Downcall
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PM SCHEDULE -->
+  <div id="pm-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="pm-modal-title" class="font-bold text-xl text-slate-900">Schedule Preventive Maintenance (PM)</h3>
+        <button onclick="closeModal('pm-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <form onsubmit="handleSavePm(event)" class="space-y-4">
+        <input type="hidden" id="pm-edit-id" value="" />
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Customer / Plant Name *</label>
+          <input type="text" id="pm-customer" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Capacity *</label>
+            <input type="text" id="pm-kw" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="5 kW" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Location *</label>
+            <input type="text" id="pm-loc" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="Manakunnam" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">PM Scope / Notes *</label>
+          <input type="text" id="pm-scope" required value="Inverter Diagnostics, Earthing & String Audit" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Next Due Date *</label>
+            <input type="date" id="pm-date" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Assigned Engineer *</label>
+            <select id="pm-tech" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white font-semibold"></select>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('pm-modal')" class="px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-600">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-base font-bold">
+            Save PM
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT 3RD PARTY PANEL CLEANING -->
+  <div id="cleaning-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="cl-modal-title" class="font-bold text-xl text-slate-900">Schedule 3rd Party Panel Cleaning</h3>
+        <button onclick="closeModal('cleaning-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <form onsubmit="handleSaveCleaning(event)" class="space-y-4">
+        <input type="hidden" id="cl-edit-id" value="" />
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Customer / Site Name *</label>
+          <input type="text" id="cl-customer" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Capacity / Panels *</label>
+            <input type="text" id="cl-kw" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="3 kW (6 Panels)" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Location *</label>
+            <input type="text" id="cl-loc" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="Udayamperoor" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">3rd Party Cleaning Vendor *</label>
+          <select id="cl-vendor" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white font-semibold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Scheduled Date *</label>
+            <input type="date" id="cl-date" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Status *</label>
+            <select id="cl-status" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base bg-white font-semibold">
+              <option value="Pending">Pending</option>
+              <option value="Overdue">Overdue</option>
+              <option value="Cleaned">Cleaned</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Cleaning Method / Notes</label>
+          <input type="text" id="cl-scope" value="De-ionized Water Wash" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('cleaning-modal')" class="px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-600">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-base font-bold">
+            Save Cleaning
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TECHNICIAN -->
+  <div id="tech-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="tech-modal-title" class="font-bold text-xl text-slate-900">Add / Edit Technician</h3>
+        <button onclick="closeModal('tech-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <form onsubmit="handleSaveTechnician(event)" class="space-y-4">
+        <input type="hidden" id="tech-edit-id" value="" />
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Technician Name *</label>
+          <input type="text" id="new-tech-name" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., Anandu Krishnan" />
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">WhatsApp Number (with 91) *</label>
+          <input type="text" id="new-tech-phone" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="919876543210" />
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">CallMeBot API Key (Optional Auto-Send)</label>
+          <input type="text" id="new-tech-apikey" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="1234567" />
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('tech-modal')" class="px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-600">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-bold">
+            Save Technician
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT 3RD PARTY VENDOR -->
+  <div id="vendor-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="vendor-modal-title" class="font-bold text-xl text-slate-900">Add / Edit 3rd Party Cleaning Vendor</h3>
+        <button onclick="closeModal('vendor-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <form onsubmit="handleSaveVendor(event)" class="space-y-4">
+        <input type="hidden" id="vendor-edit-id" value="" />
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">3rd Party Agency / Vendor Name *</label>
+          <input type="text" id="new-vendor-name" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="e.g., AquaShine Solar Care" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Contact Person *</label>
+            <input type="text" id="new-vendor-contact" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+          </div>
+          <div>
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Rate / kW</label>
+            <input type="text" id="new-vendor-rate" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="₹150/kW" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">Vendor WhatsApp Number (with 91) *</label>
+          <input type="text" id="new-vendor-phone" required class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" placeholder="919876543220" />
+        </div>
+        <div>
+          <label class="block text-base font-bold text-slate-700 mb-1.5">CallMeBot API Key (Optional)</label>
+          <input type="text" id="new-vendor-apikey" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-base" />
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('vendor-modal')" class="px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-600">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-base font-bold">
+            Save Vendor
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="hidden fixed bottom-24 lg:bottom-6 right-5 lg:right-8 z-50 bg-[#0B132B] text-white px-5 py-3.5 rounded-2xl shadow-xl text-base font-bold flex items-center gap-2.5 border border-slate-700">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toast-text">Saved</span>
+  </div>
+
+  <!-- FIREBASE REAL-TIME CLOUD SYNC & RBAC AUTH SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const defaultState = {
+      soundEnabled: true,
+      autoDispatchImmediate: true,
+      passwords: {
+        "Coordinator": "admin123",
+        "Anandu Krishnan": "anandu123",
+        "Visakh": "visakh123"
+      },
+      coordinator: {
+        name: "O&M Coordinator",
+        phone: "919876543210",
+        apiKey: ""
+      },
+      technicians: [
+        { id: "t1", name: "Anandu Krishnan", phone: "919876543211", apiKey: "" },
+        { id: "t2", name: "Visakh", phone: "919876543212", apiKey: "" }
+      ],
+      vendors: [
+        { id: "v1", name: "AquaShine Solar Care", contact: "Manu P.", phone: "919876543221", rate: "₹150/kW", apiKey: "" },
+        { id: "v2", name: "Kerala CleanTech Services", contact: "Sajith V.", phone: "919876543222", rate: "₹140/kW", apiKey: "" }
+      ],
+      downcalls: [
+        {
+          id: "DC-1051",
+          customer: "DEEPA CONN.",
+          kw: "3 kW",
+          location: "Udayamperoor",
+          phone: "9847011223",
+          issue: "Inverter Grid Voltage High / Tripping",
+          tech: "Anandu Krishnan",
+          status: "Open",
+          source: "Auto Site Telemetry",
+          notes: "Needs voltage check at ACDB",
+          time: "12 mins ago"
+        },
+        {
+          id: "DC-1050",
+          customer: "MATHEW JOSEPH",
+          kw: "5 kW",
+          location: "Thrippunithura",
+          phone: "9847099887",
+          issue: "Zero Generation Detected on Telemetry",
+          tech: "Visakh",
+          status: "Pending Verification",
+          source: "Auto Site Telemetry",
+          notes: "Verify KSEB outage before site visit",
+          time: "45 mins ago"
+        },
+        {
+          id: "DC-1048",
+          customer: "SURESH BABU",
+          kw: "4 kW",
+          location: "Tripunithura",
+          phone: "9847055667",
+          issue: "ACDB MCB Tripped After Rain",
+          tech: "Anandu Krishnan",
+          status: "Resolved",
+          source: "Customer Portal",
+          notes: "Reset and tested earthing",
+          time: "Today, 10:15 AM"
+        }
+      ],
+      pmList: [
+        {
+          id: "PM-505",
+          customer: "DEEPA CONN.",
+          kw: "3 kW",
+          location: "Udayamperoor",
+          scope: "Inverter Diagnostics, AC/DC SPD & Earthing Audit",
+          tech: "Anandu Krishnan",
+          lastVisited: "2026-08-28",
+          nextDue: "2026-11-28",
+          status: "Pending"
+        },
+        {
+          id: "PM-506",
+          customer: "HARIHARAN NAIR",
+          kw: "5 kW",
+          location: "Manakunnam",
+          scope: "Full Preventive Maintenance & Thermal Check",
+          tech: "Visakh",
+          lastVisited: "2026-08-15",
+          nextDue: "2026-11-18",
+          status: "Overdue"
+        },
+        {
+          id: "PM-507",
+          customer: "ST. MARYS SCHOOL",
+          kw: "25 kW",
+          location: "Kandanad",
+          scope: "String Voltage & Array Health Check",
+          tech: "Anandu Krishnan",
+          lastVisited: "2026-09-05",
+          nextDue: "2026-12-04",
+          status: "Pending"
+        }
+      ],
+      cleaningList: [
+        {
+          id: "CL-301",
+          customer: "DEEPA CONN.",
+          kw: "3 kW (6 Panels)",
+          location: "Udayamperoor",
+          vendor: "AquaShine Solar Care",
+          scope: "De-ionized Water Wash",
+          lastCleaned: "2026-08-28",
+          nextDue: "2026-11-28",
+          status: "Pending"
+        },
+        {
+          id: "CL-302",
+          customer: "GLOBAL BAKERS",
+          kw: "15 kW (30 Panels)",
+          location: "Kakkanad",
+          vendor: "Kerala CleanTech Services",
+          scope: "Soft-Brush & RO Water Cleaning",
+          lastCleaned: "2026-08-10",
+          nextDue: "2026-11-12",
+          status: "Overdue"
+        }
+      ],
+      notifications: [
+        {
+          id: "N-1",
+          type: "fault",
+          title: "Site Alarm: DEEPA CONN. (3 kW)",
+          desc: "Inverter Grid Voltage High • Assigned to Anandu Krishnan.",
+          time: "12 mins ago",
+          unread: true
+        },
+        {
+          id: "N-2",
+          type: "fault",
+          title: "Verify Alarm: MATHEW JOSEPH (5 kW)",
+          desc: "Zero Generation Telemetry • Assigned to Visakh (Pending Verification).",
+          time: "45 mins ago",
+          unread: true
+        }
+      ]
+    };
+
+    let appState = structuredClone(defaultState);
+    let currentUser = null; // { name: "Coordinator" | "Anandu Krishnan" | "Visakh", isAdmin: boolean }
+    let db = null;
+    let stateDocRef = null;
+    let isRemoteUpdate = false;
+    let lastKnownDowncallCount = appState.downcalls.length;
+
+    function updateSyncIndicators(connected) {
+      const loginDot = document.getElementById("login-sync-dot");
+      const loginTxt = document.getElementById("login-sync-text");
+      const appDot = document.getElementById("cloud-sync-dot");
+      const appLbl = document.getElementById("cloud-sync-label");
+      if (connected) {
+        if (loginDot) loginDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        if (loginTxt) loginTxt.textContent = "Live Cloud Sync Ready";
+        if (appDot) appDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        if (appLbl) appLbl.textContent = "Live Cloud Synced";
+      } else {
+        if (loginDot) loginDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+        if (loginTxt) loginTxt.textContent = "Offline / Local Mode";
+        if (appDot) appDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+        if (appLbl) appLbl.textContent = "Local Session";
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === "undefined") {
+          updateSyncIndicators(false);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== "undefined" ? __app_id : "solar-service-crm";
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) {
+          updateSyncIndicators(false);
+          return;
+        }
+
+        stateDocRef = doc(db, "artifacts", appId, "public", "data", "solar_service_crm", "main_state");
+
+        onSnapshot(
+          stateDocRef,
+          (snap) => {
+            updateSyncIndicators(true);
+            if (snap.exists()) {
+              const incoming = snap.data();
+              isRemoteUpdate = true;
+              const prevCount = appState.downcalls.length;
+              appState = {
+                ...structuredClone(defaultState),
+                ...incoming,
+                passwords: { ...defaultState.passwords, ...(incoming.passwords || {}) }
+              };
+              if (currentUser) {
+                renderAll();
+                if (appState.downcalls.length > prevCount && prevCount > 0) {
+                  playAlertSound();
+                  showToast("New Live Complaint Synced from Cloud!");
+                }
+              }
+              isRemoteUpdate = false;
+            } else {
+              setDoc(stateDocRef, appState).catch(() => {});
+            }
+          },
+          () => {
+            updateSyncIndicators(false);
+          }
+        );
+      } catch (err) {
+        updateSyncIndicators(false);
+      }
+    }
+
+    async function saveState() {
+      updateBadges();
+      if (stateDocRef && !isRemoteUpdate) {
+        try {
+          await setDoc(stateDocRef, appState);
+        } catch (e) {}
+      }
+    }
+
+    // --- AUTHENTICATION & ROLE-BASED ACCESS CONTROL ---
+    window.fillDemoPassword = function () {
+      const role = document.getElementById("login-role").value;
+      const pwds = appState.passwords || defaultState.passwords;
+      document.getElementById("login-password").value = pwds[role] || "admin123";
+      clearLoginError();
+    };
+
+    window.togglePasswordVisibility = function () {
+      const inp = document.getElementById("login-password");
+      inp.type = inp.type === "password" ? "text" : "password";
+    };
+
+    window.clearLoginError = function () {
+      document.getElementById("login-error").classList.add("hidden");
+    };
+
+    window.handleLogin = function (e) {
+      e.preventDefault();
+      const role = document.getElementById("login-role").value;
+      const entered = document.getElementById("login-password").value.trim();
+      const validPwd = (appState.passwords && appState.passwords[role]) || defaultState.passwords[role];
+
+      if (entered !== validPwd) {
+        document.getElementById("login-error").classList.remove("hidden");
+        return;
+      }
+
+      currentUser = {
+        name: role,
+        isAdmin: role === "Coordinator"
+      };
+
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      applyRolePermissions();
+      renderAll();
+      switchTab("dashboard");
+      showToast(`Welcome, ${currentUser.name}`);
+    };
+
+    window.handleLogout = function () {
+      currentUser = null;
+      document.getElementById("login-password").value = "";
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    };
+
+    function applyRolePermissions() {
+      if (!currentUser) return;
+      const isAdmin = currentUser.isAdmin;
+
+      document.getElementById("sidebar-user-name").textContent = currentUser.name;
+      document.getElementById("sidebar-user-role").textContent = isAdmin ? "Coordinator (Admin)" : "Field Technician";
+      document.getElementById("mob-user-badge").textContent = isAdmin ? "Coordinator (Admin)" : `${currentUser.name} (Tech)`;
+
+      const dashPill = document.getElementById("dash-role-pill");
+      const dashTitle = document.getElementById("dash-welcome-title");
+      const dashDesc = document.getElementById("dash-welcome-desc");
+      if (isAdmin) {
+        dashPill.textContent = "Coordinator Admin Mode";
+        dashTitle.textContent = "Welcome, Coordinator — Full Edit & Dispatch Control";
+        dashDesc.textContent = "Verify incoming telemetry alarms, edit complaint details, mark wrong alerts as False Alarm, or manage passwords and WhatsApp API settings.";
+      } else {
+        dashPill.textContent = "Technician Field Mode";
+        dashTitle.textContent = `Welcome, ${currentUser.name} — Field Service View`;
+        dashDesc.textContent = "View your assigned downcalls and PM visits, mark complaints Resolved, complete PM tasks, and send WhatsApp updates.";
+      }
+
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+    }
+
+    // --- WEB AUDIO API BEEP ---
+    window.playAlertSound = function () {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(880, now);
+        gain1.gain.setValueAtTime(0.2, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.16);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(1174.66, now + 0.18);
+        gain2.gain.setValueAtTime(0.22, now + 0.18);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.18);
+        osc2.stop(now + 0.38);
+      } catch (e) {}
+    };
+
+    window.toggleSoundAlert = function () {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      updateModeAndSoundUI();
+      if (appState.soundEnabled) playAlertSound();
+    };
+
+    window.toggleDispatchMode = function () {
+      if (!currentUser?.isAdmin) return;
+      appState.autoDispatchImmediate = !appState.autoDispatchImmediate;
+      saveState();
+      updateModeAndSoundUI();
+      showToast(appState.autoDispatchImmediate
+        ? "Mode: Auto-Send WA Immediately to Tech & Coordinator"
+        : "Mode: Coordinator Verify First before sending to Tech");
+    };
+
+    function updateModeAndSoundUI() {
+      const ind = document.getElementById("sound-indicator");
+      const lbl = document.getElementById("sound-label");
+      if (ind && lbl) {
+        ind.className = appState.soundEnabled ? "w-2.5 h-2.5 rounded-full bg-emerald-500" : "w-2.5 h-2.5 rounded-full bg-slate-400";
+        lbl.textContent = appState.soundEnabled ? "Alarm ON" : "Alarm OFF";
+      }
+      const modeText = appState.autoDispatchImmediate ? "Auto-Send WA" : "Verify First";
+      const headerBtnText = document.getElementById("header-mode-text");
+      const sideLbl = document.getElementById("sidebar-mode-label");
+      const settingsBtn = document.getElementById("settings-mode-btn");
+      if (headerBtnText) headerBtnText.textContent = modeText;
+      if (sideLbl) sideLbl.textContent = appState.autoDispatchImmediate ? "Auto-Send WA: ON" : "Verify First: ON";
+      if (settingsBtn) settingsBtn.textContent = appState.autoDispatchImmediate ? "Auto-Send WA Immediately" : "Coordinator Verify First";
+    }
+
+    // --- WHATSAPP & CALLMEBOT HELPERS ---
+    function getWaLink(phone, message) {
+      const clean = String(phone || "").replace(/\D/g, "");
+      return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+    }
+
+    async function sendCallMeBotAuto(phone, apiKey, message) {
+      if (!phone || !apiKey) return false;
+      try {
+        const clean = String(phone).replace(/\D/g, "");
+        const url = `https://api.callmebot.com/whatsapp.php?phone=${clean}&text=${encodeURIComponent(message)}&apikey=${encodeURIComponent(apiKey)}`;
+        await fetch(url, { mode: "no-cors" });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function buildComplaintMessage(dc) {
+      return `🚨 *Solar Service - Downcall Alert*\n` +
+             `• *ID:* ${dc.id} (${dc.status})\n` +
+             `• *Customer:* ${dc.customer}\n` +
+             `• *Site:* ${dc.kw} • ${dc.location}\n` +
+             `• *Phone:* ${dc.phone || "N/A"}\n` +
+             `• *Issue:* ${dc.issue}\n` +
+             `• *Technician:* ${dc.tech}` +
+             (dc.notes ? `\n• *Note:* ${dc.notes}` : "");
+    }
+
+    async function dispatchComplaintAlerts(dc, forceSendToTech = false) {
+      const msg = buildComplaintMessage(dc);
+      const techObj = appState.technicians.find(t => t.name === dc.tech) || appState.technicians[0];
+      const coordObj = appState.coordinator;
+
+      const sendToTech = forceSendToTech || appState.autoDispatchImmediate;
+      if (sendToTech && dc.status !== "False Alarm") {
+        await sendCallMeBotAuto(techObj?.phone, techObj?.apiKey, msg);
+      }
+      await sendCallMeBotAuto(coordObj?.phone, coordObj?.apiKey, msg);
+
+      const techLink = getWaLink(techObj?.phone, msg);
+      const coordLink = getWaLink(coordObj?.phone, msg);
+
+      const modeNote = sendToTech
+        ? `Dispatched to ${dc.tech} & Coordinator`
+        : `Sent to Coordinator for Verification before dispatching to ${dc.tech}`;
+
+      appState.notifications.unshift({
+        id: "N-" + Date.now(),
+        type: "fault",
+        title: `🚨 ${dc.customer} (${dc.kw} • ${dc.location})`,
+        desc: `${dc.issue} • ${modeNote}`,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        unread: true,
+        waTechLink: techLink,
+        waCoordLink: coordLink
+      });
+      await saveState();
+      renderNotifications();
+      playAlertSound();
+
+      const banner = document.getElementById("live-alert-banner");
+      document.getElementById("banner-title").textContent = `${dc.issue} — ${dc.customer} (${dc.kw} • ${dc.location})`;
+      document.getElementById("banner-sub").textContent = modeNote;
+      document.getElementById("banner-time").textContent = "Just now";
+      document.getElementById("banner-wa-tech").href = techLink;
+      document.getElementById("banner-wa-coord").href = coordLink;
+      document.getElementById("banner-edit-btn").onclick = () => openEditDowncallModal(dc.id);
+      document.getElementById("banner-false-btn").onclick = () => { markFalseAlarm(dc.id); dismissAlertBanner(); };
+      banner.classList.remove("hidden");
+    }
+
+    window.dismissAlertBanner = function () {
+      document.getElementById("live-alert-banner").classList.add("hidden");
+    };
+
+    window.simulateIncomingSiteComplaint = async function () {
+      const presets = [
+        { customer: "K. RAMACHANDRAN", kw: "5 kW", location: "Tripunithura", phone: "9847123456", issue: "Inverter Isolation Fault (E03)" },
+        { customer: "ANITHA VIJAYAN", kw: "4 kW", location: "Eroor", phone: "9847654321", issue: "Zero Generation Telemetry Alert" },
+        { customer: "COCHIN COLD STORAGE", kw: "30 kW", location: "Kalamassery", phone: "9847987654", issue: "ACDB Surge Protector Tripped" }
+      ];
+      const pick = presets[Math.floor(Math.random() * presets.length)];
+      const newDc = {
+        id: "DC-" + Math.floor(1055 + Math.random() * 90),
+        customer: pick.customer,
+        kw: pick.kw,
+        location: pick.location,
+        phone: pick.phone,
+        issue: pick.issue,
+        tech: appState.technicians[0]?.name || "Anandu Krishnan",
+        status: appState.autoDispatchImmediate ? "Open" : "Pending Verification",
+        source: "Auto Site Telemetry",
+        notes: "",
+        time: "Just now"
+      };
+      appState.downcalls.unshift(newDc);
+      await saveState();
+      renderAll();
+      dispatchComplaintAlerts(newDc);
+    };
+
+    // --- DOWNCALL ADD / EDIT / FALSE ALARM ---
+    window.openDowncallModal = function () {
+      renderTeam();
+      document.getElementById("dc-modal-title").textContent = "Log New Downcall";
+      document.getElementById("dc-edit-id").value = "";
+      document.getElementById("dc-customer").value = "";
+      document.getElementById("dc-kw").value = "";
+      document.getElementById("dc-location").value = "";
+      document.getElementById("dc-phone").value = "";
+      document.getElementById("dc-issue").value = "";
+      document.getElementById("dc-status").value = "Open";
+      document.getElementById("dc-notes").value = "";
+      document.getElementById("dc-send-wa").checked = true;
+      document.getElementById("downcall-modal").classList.remove("hidden");
+    };
+
+    window.openEditDowncallModal = function (id) {
+      if (!currentUser?.isAdmin) {
+        showToast("Only Coordinator can edit complaint details");
+        return;
+      }
+      const dc = appState.downcalls.find(d => d.id === id);
+      if (!dc) return;
+      renderTeam();
+      document.getElementById("dc-modal-title").textContent = `Edit Downcall (${dc.id})`;
+      document.getElementById("dc-edit-id").value = dc.id;
+      document.getElementById("dc-customer").value = dc.customer;
+      document.getElementById("dc-kw").value = dc.kw || "";
+      document.getElementById("dc-location").value = dc.location;
+      document.getElementById("dc-phone").value = dc.phone || "";
+      document.getElementById("dc-issue").value = dc.issue;
+      document.getElementById("dc-tech").value = dc.tech;
+      document.getElementById("dc-status").value = dc.status;
+      document.getElementById("dc-notes").value = dc.notes || "";
+      document.getElementById("dc-send-wa").checked = false;
+      document.getElementById("downcall-modal").classList.remove("hidden");
+    };
+
+    window.handleSaveDowncall = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("dc-edit-id").value;
+      const sendWa = document.getElementById("dc-send-wa").checked;
+      const payload = {
+        customer: document.getElementById("dc-customer").value.trim().toUpperCase(),
+        kw: document.getElementById("dc-kw").value.trim(),
+        location: document.getElementById("dc-location").value.trim(),
+        phone: document.getElementById("dc-phone").value.trim(),
+        issue: document.getElementById("dc-issue").value.trim(),
+        tech: document.getElementById("dc-tech").value,
+        status: document.getElementById("dc-status").value,
+        notes: document.getElementById("dc-notes").value.trim()
+      };
+
+      let targetDc;
+      if (editId) {
+        const idx = appState.downcalls.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+          appState.downcalls[idx] = { ...appState.downcalls[idx], ...payload };
+          targetDc = appState.downcalls[idx];
+        }
+        showToast(`Downcall ${editId} Updated & Synced`);
+      } else {
+        targetDc = {
+          id: "DC-" + Math.floor(1060 + Math.random() * 90),
+          ...payload,
+          source: `Logged by ${currentUser?.name || "Staff"}`,
+          time: "Just now"
+        };
+        appState.downcalls.unshift(targetDc);
+        showToast(`Downcall ${targetDc.id} Logged & Synced`);
+      }
+
+      await saveState();
+      renderAll();
+      closeModal("downcall-modal");
+      if (sendWa && targetDc) dispatchComplaintAlerts(targetDc, true);
+    };
+
+    window.markFalseAlarm = async function (id) {
+      if (!currentUser?.isAdmin) {
+        showToast("Only Coordinator can mark False Alarms");
+        return;
+      }
+      const dc = appState.downcalls.find(d => d.id === id);
+      if (!dc) return;
+      dc.status = "False Alarm";
+      dc.notes = dc.notes ? `${dc.notes} (Marked False Alarm by Coordinator)` : "Marked False Alarm — No site visit required";
+      await saveState();
+      renderAll();
+      showToast(`${id} marked as False Alarm — Site visit cancelled`);
+    };
+
+    window.resolveDowncall = async function (id) {
+      const dc = appState.downcalls.find(d => d.id === id);
+      if (!dc) return;
+      dc.status = dc.status === "Resolved" ? "Open" : "Resolved";
+      dc.notes = dc.notes ? `${dc.notes} • Updated by ${currentUser?.name}` : `Updated by ${currentUser?.name}`;
+      await saveState();
+      renderAll();
+      showToast(`${id} marked as ${dc.status}`);
+    };
+
+    window.handleCustomerPortalSubmit = async function (e) {
+      e.preventDefault();
+      const fault = document.getElementById("portal-fault-type").value;
+      const notes = document.getElementById("portal-notes").value.trim();
+      const locRaw = document.getElementById("portal-location").value.trim();
+      const parts = locRaw.split("•").map(s => s.trim());
+      const kw = parts.length > 1 ? parts[0] : "Solar Plant";
+      const loc = parts.length > 1 ? parts[1] : locRaw;
+
+      const newDc = {
+        id: "DC-" + Math.floor(1070 + Math.random() * 90),
+        customer: document.getElementById("portal-customer").value.trim().toUpperCase(),
+        kw: kw,
+        location: loc,
+        phone: document.getElementById("portal-phone").value.trim(),
+        issue: fault,
+        tech: document.getElementById("portal-tech").value,
+        status: appState.autoDispatchImmediate ? "Open" : "Pending Verification",
+        source: "Customer Portal",
+        notes,
+        time: "Just now"
+      };
+      appState.downcalls.unshift(newDc);
+      await saveState();
+      renderAll();
+      e.target.reset();
+      switchTab("downcalls");
+      dispatchComplaintAlerts(newDc);
+    };
+
+    // --- PM ADD / EDIT / +90d ---
+    window.openPmModal = function () {
+      if (!currentUser?.isAdmin) return;
+      renderTeam();
+      document.getElementById("pm-modal-title").textContent = "Schedule Preventive Maintenance (PM)";
+      document.getElementById("pm-edit-id").value = "";
+      document.getElementById("pm-customer").value = "";
+      document.getElementById("pm-kw").value = "";
+      document.getElementById("pm-loc").value = "";
+      document.getElementById("pm-scope").value = "Inverter Diagnostics, Earthing & String Audit";
+      document.getElementById("pm-date").value = new Date().toISOString().split("T")[0];
+      document.getElementById("pm-modal").classList.remove("hidden");
+    };
+
+    window.openEditPmModal = function (id) {
+      if (!currentUser?.isAdmin) return;
+      const pm = appState.pmList.find(p => p.id === id);
+      if (!pm) return;
+      renderTeam();
+      document.getElementById("pm-modal-title").textContent = `Edit PM Schedule (${pm.id})`;
+      document.getElementById("pm-edit-id").value = pm.id;
+      document.getElementById("pm-customer").value = pm.customer;
+      document.getElementById("pm-kw").value = pm.kw;
+      document.getElementById("pm-loc").value = pm.location;
+      document.getElementById("pm-scope").value = pm.scope;
+      document.getElementById("pm-date").value = pm.nextDue;
+      document.getElementById("pm-tech").value = pm.tech;
+      document.getElementById("pm-modal").classList.remove("hidden");
+    };
+
+    window.handleSavePm = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("pm-edit-id").value;
+      const payload = {
+        customer: document.getElementById("pm-customer").value.trim().toUpperCase(),
+        kw: document.getElementById("pm-kw").value.trim(),
+        location: document.getElementById("pm-loc").value.trim(),
+        scope: document.getElementById("pm-scope").value.trim(),
+        nextDue: document.getElementById("pm-date").value,
+        tech: document.getElementById("pm-tech").value
+      };
+      if (editId) {
+        const idx = appState.pmList.findIndex(p => p.id === editId);
+        if (idx !== -1) appState.pmList[idx] = { ...appState.pmList[idx], ...payload };
+        showToast(`PM ${editId} Updated`);
+      } else {
+        appState.pmList.unshift({
+          id: "PM-" + Math.floor(510 + Math.random() * 90),
+          ...payload,
+          lastVisited: new Date().toISOString().split("T")[0],
+          status: "Pending"
+        });
+        showToast("New PM Schedule Added");
+      }
+      await saveState();
+      renderAll();
+      closeModal("pm-modal");
+    };
+
+    window.markPmDone = async function (id) {
+      const pm = appState.pmList.find(p => p.id === id);
+      if (!pm) return;
+      const today = new Date();
+      const next = new Date();
+      next.setDate(today.getDate() + 90);
+      pm.lastVisited = today.toISOString().split("T")[0];
+      pm.nextDue = next.toISOString().split("T")[0];
+      pm.status = "Completed";
+      await saveState();
+      renderAll();
+
+      const msg = `✅ *Solar Service - PM Completed*\nID: ${pm.id}\nSite: ${pm.customer} (${pm.kw}, ${pm.location})\nEngineer: ${pm.tech}\nNext PM Due: ${pm.nextDue}`;
+      const techObj = appState.technicians.find(t => t.name === pm.tech);
+      await sendCallMeBotAuto(techObj?.phone, techObj?.apiKey, msg);
+      await sendCallMeBotAuto(appState.coordinator?.phone, appState.coordinator?.apiKey, msg);
+
+      showToast(`PM Completed (+90d) — Next due ${pm.nextDue}`);
+    };
+
+    // --- PANEL CLEANING (3RD PARTY) ---
+    window.openCleaningModal = function () {
+      if (!currentUser?.isAdmin) return;
+      renderTeam();
+      document.getElementById("cl-modal-title").textContent = "Schedule 3rd Party Panel Cleaning";
+      document.getElementById("cl-edit-id").value = "";
+      document.getElementById("cl-customer").value = "";
+      document.getElementById("cl-kw").value = "";
+      document.getElementById("cl-loc").value = "";
+      document.getElementById("cl-scope").value = "De-ionized Water Wash";
+      document.getElementById("cl-date").value = new Date().toISOString().split("T")[0];
+      document.getElementById("cl-status").value = "Pending";
+      document.getElementById("cleaning-modal").classList.remove("hidden");
+    };
+
+    window.openEditCleaningModal = function (id) {
+      if (!currentUser?.isAdmin) return;
+      const cl = appState.cleaningList.find(c => c.id === id);
+      if (!cl) return;
+      renderTeam();
+      document.getElementById("cl-modal-title").textContent = `Edit Panel Cleaning (${cl.id})`;
+      document.getElementById("cl-edit-id").value = cl.id;
+      document.getElementById("cl-customer").value = cl.customer;
+      document.getElementById("cl-kw").value = cl.kw;
+      document.getElementById("cl-loc").value = cl.location;
+      document.getElementById("cl-vendor").value = cl.vendor;
+      document.getElementById("cl-scope").value = cl.scope;
+      document.getElementById("cl-date").value = cl.nextDue;
+      document.getElementById("cl-status").value = cl.status === "Completed" ? "Cleaned" : cl.status;
+      document.getElementById("cleaning-modal").classList.remove("hidden");
+    };
+
+    window.handleSaveCleaning = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("cl-edit-id").value;
+      const payload = {
+        customer: document.getElementById("cl-customer").value.trim().toUpperCase(),
+        kw: document.getElementById("cl-kw").value.trim(),
+        location: document.getElementById("cl-loc").value.trim(),
+        vendor: document.getElementById("cl-vendor").value,
+        scope: document.getElementById("cl-scope").value.trim(),
+        nextDue: document.getElementById("cl-date").value,
+        status: document.getElementById("cl-status").value
+      };
+      if (editId) {
+        const idx = appState.cleaningList.findIndex(c => c.id === editId);
+        if (idx !== -1) appState.cleaningList[idx] = { ...appState.cleaningList[idx], ...payload };
+        showToast(`Cleaning ${editId} Updated`);
+      } else {
+        appState.cleaningList.unshift({
+          id: "CL-" + Math.floor(310 + Math.random() * 90),
+          ...payload,
+          lastCleaned: new Date().toISOString().split("T")[0]
+        });
+        showToast("3rd Party Cleaning Scheduled");
+      }
+      await saveState();
+      renderAll();
+      closeModal("cleaning-modal");
+    };
+
+    window.markCleaningDone = async function (id) {
+      const cl = appState.cleaningList.find(c => c.id === id);
+      if (!cl) return;
+      const today = new Date();
+      const next = new Date();
+      next.setDate(today.getDate() + 90);
+      cl.lastCleaned = today.toISOString().split("T")[0];
+      cl.nextDue = next.toISOString().split("T")[0];
+      cl.status = "Cleaned";
+      await saveState();
+      renderAll();
+
+      const msg = `💧 *Solar Service - Panel Cleaning Completed*\nID: ${cl.id}\nSite: ${cl.customer} (${cl.kw}, ${cl.location})\n3rd Party Vendor: ${cl.vendor}\nNext Due: ${cl.nextDue}`;
+      const vendorObj = appState.vendors.find(v => v.name === cl.vendor);
+      await sendCallMeBotAuto(vendorObj?.phone, vendorObj?.apiKey, msg);
+      await sendCallMeBotAuto(appState.coordinator?.phone, appState.coordinator?.apiKey, msg);
+
+      showToast(`Marked Cleaned (+90d) — Next due ${cl.nextDue}`);
+    };
+
+    // --- ADMIN PASSWORDS, TECHNICIANS & VENDORS ---
+    window.savePasswords = async function () {
+      if (!currentUser?.isAdmin) return;
+      const pCoord = document.getElementById("pwd-coordinator").value.trim();
+      const pAnandu = document.getElementById("pwd-anandu").value.trim();
+      const pVisakh = document.getElementById("pwd-visakh").value.trim();
+      if (!pCoord || !pAnandu || !pVisakh) {
+        showToast("Passwords cannot be empty");
+        return;
+      }
+      appState.passwords = {
+        "Coordinator": pCoord,
+        "Anandu Krishnan": pAnandu,
+        "Visakh": pVisakh
+      };
+      await saveState();
+      showToast("All User Passwords Updated & Synced!");
+    };
+
+    window.openTechModal = function (id = "") {
+      if (!currentUser?.isAdmin) return;
+      if (id) {
+        const t = appState.technicians.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById("tech-modal-title").textContent = "Edit Technician";
+        document.getElementById("tech-edit-id").value = t.id;
+        document.getElementById("new-tech-name").value = t.name;
+        document.getElementById("new-tech-phone").value = t.phone;
+        document.getElementById("new-tech-apikey").value = t.apiKey || "";
+      } else {
+        document.getElementById("tech-modal-title").textContent = "Add Technician";
+        document.getElementById("tech-edit-id").value = "";
+        document.getElementById("new-tech-name").value = "";
+        document.getElementById("new-tech-phone").value = "";
+        document.getElementById("new-tech-apikey").value = "";
+      }
+      document.getElementById("tech-modal").classList.remove("hidden");
+    };
+
+    window.handleSaveTechnician = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("tech-edit-id").value;
+      const payload = {
+        name: document.getElementById("new-tech-name").value.trim(),
+        phone: document.getElementById("new-tech-phone").value.trim(),
+        apiKey: document.getElementById("new-tech-apikey").value.trim()
+      };
+      if (editId) {
+        const idx = appState.technicians.findIndex(t => t.id === editId);
+        if (idx !== -1) appState.technicians[idx] = { ...appState.technicians[idx], ...payload };
+        showToast("Technician Updated");
+      } else {
+        appState.technicians.push({ id: "t" + Date.now(), ...payload });
+        showToast("Technician Added");
+      }
+      await saveState();
+      renderAll();
+      closeModal("tech-modal");
+    };
+
+    window.deleteTechnician = async function (id) {
+      if (!currentUser?.isAdmin) return;
+      if (appState.technicians.length <= 1) {
+        showToast("At least 1 technician must remain");
+        return;
+      }
+      appState.technicians = appState.technicians.filter(t => t.id !== id);
+      await saveState();
+      renderAll();
+      showToast("Technician Removed");
+    };
+
+    window.openVendorModal = function (id = "") {
+      if (!currentUser?.isAdmin) return;
+      if (id) {
+        const v = appState.vendors.find(x => x.id === id);
+        if (!v) return;
+        document.getElementById("vendor-modal-title").textContent = "Edit 3rd Party Vendor";
+        document.getElementById("vendor-edit-id").value = v.id;
+        document.getElementById("new-vendor-name").value = v.name;
+        document.getElementById("new-vendor-contact").value = v.contact;
+        document.getElementById("new-vendor-rate").value = v.rate;
+        document.getElementById("new-vendor-phone").value = v.phone;
+        document.getElementById("new-vendor-apikey").value = v.apiKey || "";
+      } else {
+        document.getElementById("vendor-modal-title").textContent = "Add 3rd Party Cleaning Vendor";
+        document.getElementById("vendor-edit-id").value = "";
+        document.getElementById("new-vendor-name").value = "";
+        document.getElementById("new-vendor-contact").value = "";
+        document.getElementById("new-vendor-rate").value = "₹150/kW";
+        document.getElementById("new-vendor-phone").value = "";
+        document.getElementById("new-vendor-apikey").value = "";
+      }
+      document.getElementById("vendor-modal").classList.remove("hidden");
+    };
+
+    window.handleSaveVendor = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("vendor-edit-id").value;
+      const payload = {
+        name: document.getElementById("new-vendor-name").value.trim(),
+        contact: document.getElementById("new-vendor-contact").value.trim(),
+        rate: document.getElementById("new-vendor-rate").value.trim() || "Standard",
+        phone: document.getElementById("new-vendor-phone").value.trim(),
+        apiKey: document.getElementById("new-vendor-apikey").value.trim()
+      };
+      if (editId) {
+        const idx = appState.vendors.findIndex(v => v.id === editId);
+        if (idx !== -1) appState.vendors[idx] = { ...appState.vendors[idx], ...payload };
+        showToast("3rd Party Vendor Updated");
+      } else {
+        appState.vendors.push({ id: "v" + Date.now(), ...payload });
+        showToast("3rd Party Vendor Added");
+      }
+      await saveState();
+      renderAll();
+      closeModal("vendor-modal");
+    };
+
+    window.deleteVendor = async function (id) {
+      if (!currentUser?.isAdmin) return;
+      if (appState.vendors.length <= 1) {
+        showToast("At least 1 vendor must remain");
+        return;
+      }
+      appState.vendors = appState.vendors.filter(v => v.id !== id);
+      await saveState();
+      renderAll();
+      showToast("3rd Party Vendor Removed");
+    };
+
+    window.saveCoordinator = async function () {
+      if (!currentUser?.isAdmin) return;
+      appState.coordinator.name = document.getElementById("coord-name").value.trim() || "O&M Coordinator";
+      appState.coordinator.phone = document.getElementById("coord-phone").value.trim();
+      appState.coordinator.apiKey = document.getElementById("coord-apikey").value.trim();
+      await saveState();
+      showToast("Coordinator Settings Saved");
+    };
+
+    // --- RENDERING ---
+    window.renderDowncalls = function () {
+      const search = (document.getElementById("downcall-search")?.value || "").toLowerCase();
+      const filter = document.getElementById("downcall-filter")?.value || "ALL";
+      const container = document.getElementById("downcalls-container");
+      const dashContainer = document.getElementById("dashboard-downcalls-list");
+      const isAdmin = currentUser?.isAdmin;
+
+      const filtered = appState.downcalls.filter(d => {
+        const matchText = d.customer.toLowerCase().includes(search) ||
+                          (d.kw || "").toLowerCase().includes(search) ||
+                          d.location.toLowerCase().includes(search) ||
+                          d.issue.toLowerCase().includes(search) ||
+                          d.tech.toLowerCase().includes(search) ||
+                          d.id.toLowerCase().includes(search);
+        let matchStatus = true;
+        if (filter === "Open / Active") {
+          matchStatus = d.status === "Open" || d.status === "Pending Verification";
+        } else if (filter !== "ALL") {
+          matchStatus = d.status === filter;
+        }
+        return matchText && matchStatus;
+      });
+
+      container.innerHTML = filtered.length ? filtered.map(dc => {
+        const msg = buildComplaintMessage(dc);
+        const techObj = appState.technicians.find(t => t.name === dc.tech) || appState.technicians[0];
+
+        const statusStyle = dc.status === "Open"
+          ? "bg-rose-100 text-rose-700"
+          : dc.status === "Pending Verification"
+          ? "bg-amber-100 text-amber-800"
+          : dc.status === "False Alarm"
+          ? "bg-slate-200 text-slate-700"
+          : "bg-emerald-100 text-emerald-700";
+
+        return `
+          <div class="bg-white rounded-2xl border ${dc.status === "Open" ? "border-rose-200" : "border-slate-200"} p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-3 py-1 rounded-lg text-sm font-bold ${statusStyle}">${dc.id} • ${dc.status}</span>
+                <span class="font-extrabold text-slate-900 text-lg lg:text-xl">${dc.customer}</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-800 text-sm font-semibold">${dc.kw ? dc.kw + " • " : ""}${dc.location}</span>
+                <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">${dc.source}</span>
+              </div>
+              <p class="text-base lg:text-lg font-bold ${dc.status === "False Alarm" ? "text-slate-500 line-through" : "text-rose-700"}">${dc.issue}</p>
+              ${dc.notes ? `<p class="text-sm text-slate-600 italic">Note: ${dc.notes}</p>` : ""}
+              <div class="flex items-center gap-4 text-sm text-slate-600 flex-wrap pt-0.5">
+                <span>Technician: <strong class="text-slate-900">${dc.tech}</strong></span>
+                <span>Phone: <strong class="text-slate-900">${dc.phone || "N/A"}</strong></span>
+                <span class="text-slate-400">${dc.time}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 flex-wrap">
+              ${isAdmin ? `
+                <button onclick="openEditDowncallModal('${dc.id}')" class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition">
+                  Edit
+                </button>
+                ${dc.status !== "False Alarm" && dc.status !== "Resolved" ? `
+                  <button onclick="markFalseAlarm('${dc.id}')" class="px-4 py-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-sm font-bold transition">
+                    False Alarm
+                  </button>
+                ` : ""}
+              ` : ""}
+              <a href="${getWaLink(techObj?.phone, msg)}" target="_blank" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                WA Tech
+              </a>
+              <a href="${getWaLink(appState.coordinator?.phone, msg)}" target="_blank" class="px-4 py-3 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white text-sm font-bold transition">
+                WA Coordinator
+              </a>
+              <button onclick="resolveDowncall('${dc.id}')" class="px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-bold transition">
+                ${dc.status === "Resolved" ? "Reopen" : "Mark Resolved"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="bg-white rounded-2xl p-8 text-center text-base text-slate-500 border border-slate-200">No complaints found matching your filter.</div>`;
+
+      const activeDash = appState.downcalls.filter(d => d.status === "Open" || d.status === "Pending Verification").slice(0, 3);
+      dashContainer.innerHTML = activeDash.length ? activeDash.map(dc => `
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-rose-600">${dc.id}</span>
+              <span class="font-bold text-base text-slate-900 truncate">${dc.customer}</span>
+              <span class="text-xs text-slate-500">(${dc.kw ? dc.kw + " • " : ""}${dc.location})</span>
+            </div>
+            <p class="text-sm text-slate-600 truncate mt-1">${dc.issue} • <strong>${dc.tech}</strong></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${isAdmin ? `
+              <button onclick="openEditDowncallModal('${dc.id}')" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 hover:bg-slate-50">Edit</button>
+              <button onclick="markFalseAlarm('${dc.id}')" class="px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">False</button>
+            ` : `
+              <button onclick="resolveDowncall('${dc.id}')" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Resolve</button>
+            `}
+          </div>
+        </div>
+      `).join("") : `<div class="p-6 text-center text-base text-slate-500">No active site faults.</div>`;
+    };
+
+    function renderPm() {
+      const isAdmin = currentUser?.isAdmin;
+      document.getElementById("pm-container").innerHTML = appState.pmList.map(pm => {
+        const badge = pm.status === "Overdue" ? "bg-rose-100 text-rose-700" : pm.status === "Completed" ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-800";
+        const pmMsg = `🔧 *Solar Service - PM Schedule*\nID: ${pm.id}\nSite: ${pm.customer} (${pm.kw}, ${pm.location})\nScope: ${pm.scope}\nDue: ${pm.nextDue}\nEngineer: ${pm.tech}`;
+        const techObj = appState.technicians.find(t => t.name === pm.tech) || appState.technicians[0];
+
+        return `
+          <div class="bg-white rounded-2xl border border-sky-200 p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="font-extrabold text-slate-900 text-lg lg:text-xl">${pm.customer}</span>
+                <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-950 text-xs font-bold">${pm.kw}</span>
+                <span class="px-3 py-1 rounded-lg text-xs font-bold ${badge}">${pm.status}</span>
+              </div>
+              <p class="text-base text-slate-700">${pm.id} • ${pm.location} — ${pm.scope}</p>
+              <div class="flex items-center gap-4 text-sm text-slate-600 flex-wrap pt-0.5">
+                <span>Engineer: <strong class="text-slate-900">${pm.tech}</strong></span>
+                <span>Last PM: <strong class="text-slate-800">${pm.lastVisited}</strong></span>
+                <span>Next Due: <strong class="text-slate-900">${pm.nextDue}</strong></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              ${isAdmin ? `<button onclick="openEditPmModal('${pm.id}')" class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold">Edit</button>` : ""}
+              <button onclick="markPmDone('${pm.id}')" class="px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">Mark PM Done (+90d)</button>
+              <a href="${getWaLink(techObj?.phone, pmMsg)}" target="_blank" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">WA Tech</a>
+              <a href="${getWaLink(appState.coordinator?.phone, pmMsg)}" target="_blank" class="px-4 py-3 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white text-sm font-bold">WA Coord</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCleaning() {
+      const isAdmin = currentUser?.isAdmin;
+      document.getElementById("vendor-pills-container").innerHTML = appState.vendors.map(v => `
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+          <strong class="text-slate-900">${v.name}</strong>
+          <span class="text-slate-600">(${v.contact} • ${v.rate})</span>
+        </span>
+      `).join("");
+
+      document.getElementById("cleaning-container").innerHTML = appState.cleaningList.map(cl => {
+        const badge = cl.status === "Overdue" ? "bg-rose-100 text-rose-700" : (cl.status === "Cleaned" || cl.status === "Completed") ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-900";
+        const vendorObj = appState.vendors.find(v => v.name === cl.vendor) || appState.vendors[0];
+        const clMsg = `💧 *Solar Service - 3rd Party Panel Cleaning*\nID: ${cl.id}\nSite: ${cl.customer} (${cl.kw}, ${cl.location})\nVendor: ${cl.vendor}\nScheduled: ${cl.nextDue}`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-amber-200 p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="font-extrabold text-slate-900 text-lg lg:text-xl">${cl.customer}</span>
+                <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-950 text-xs font-bold">${cl.kw}</span>
+                <span class="px-3 py-1 rounded-lg text-xs font-bold ${badge}">${cl.status}</span>
+                <span class="px-3 py-1 rounded-lg bg-[#0B132B] text-amber-300 text-xs font-bold">3rd Party: ${cl.vendor}</span>
+              </div>
+              <p class="text-base text-slate-700">${cl.id} • ${cl.location} — ${cl.scope}</p>
+              <div class="flex items-center gap-4 text-sm text-slate-600 flex-wrap pt-0.5">
+                <span>Scheduled Date: <strong class="text-slate-900">${cl.nextDue}</strong></span>
+                <span>Last Cleaned: ${cl.lastCleaned}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              ${isAdmin ? `<button onclick="openEditCleaningModal('${cl.id}')" class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold">Edit</button>` : ""}
+              <button onclick="markCleaningDone('${cl.id}')" class="px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold">Mark Cleaned</button>
+              <a href="${getWaLink(vendorObj?.phone, clMsg)}" target="_blank" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">WA Vendor</a>
+              <a href="${getWaLink(appState.coordinator?.phone, clMsg)}" target="_blank" class="px-4 py-3 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white text-sm font-bold">WA Coord</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const dueClean = appState.cleaningList.filter(c => c.status !== "Cleaned" && c.status !== "Completed").slice(0, 3);
+      document.getElementById("dashboard-cleaning-list").innerHTML = dueClean.length ? dueClean.map(cl => `
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-base text-slate-900 truncate">${cl.customer}</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 text-xs font-bold">${cl.kw}</span>
+            </div>
+            <p class="text-sm text-slate-600 truncate mt-1">3rd Party: <strong>${cl.vendor}</strong> • Due: ${cl.nextDue}</p>
+          </div>
+          ${isAdmin ? `<button onclick="openEditCleaningModal('${cl.id}')" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 hover:bg-slate-50 shrink-0">Edit</button>` : ""}
+        </div>
+      `).join("") : `<div class="p-6 text-center text-base text-slate-500">All panel cleanings completed.</div>`;
+    }
+
+    function renderTeam() {
+      const pwds = appState.passwords || defaultState.passwords;
+      document.getElementById("pwd-coordinator").value = pwds["Coordinator"] || "admin123";
+      document.getElementById("pwd-anandu").value = pwds["Anandu Krishnan"] || "anandu123";
+      document.getElementById("pwd-visakh").value = pwds["Visakh"] || "visakh123";
+
+      document.getElementById("coord-name").value = appState.coordinator.name;
+      document.getElementById("coord-phone").value = appState.coordinator.phone;
+      document.getElementById("coord-apikey").value = appState.coordinator.apiKey || "";
+
+      document.getElementById("tech-list-container").innerHTML = appState.technicians.map(t => `
+        <div class="rounded-xl border border-slate-200 p-4 bg-slate-50 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-slate-900 text-base">${t.name}</h4>
+            <p class="text-sm text-slate-600 mt-0.5">+${t.phone} ${t.apiKey ? "• CallMeBot API Active" : "• wa.me Link Mode"}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openTechModal('${t.id}')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">Edit</button>
+            <button onclick="deleteTechnician('${t.id}')" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("vendor-list-container").innerHTML = appState.vendors.map(v => `
+        <div class="rounded-xl border border-amber-200 p-4 bg-amber-50/50 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-slate-900 text-base">${v.name} <span class="text-amber-800">(${v.rate})</span></h4>
+            <p class="text-sm text-slate-600 mt-0.5">${v.contact} • +${v.phone}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openVendorModal('${v.id}')" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">Edit</button>
+            <button onclick="deleteVendor('${v.id}')" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      const techOpts = appState.technicians.map(t => `<option value="${t.name}">${t.name}</option>`).join("");
+      ["dc-tech", "portal-tech", "pm-tech"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = techOpts;
+      });
+
+      const vendorOpts = appState.vendors.map(v => `<option value="${v.name}">${v.name}</option>`).join("");
+      const clVendorEl = document.getElementById("cl-vendor");
+      if (clVendorEl) clVendorEl.innerHTML = vendorOpts;
+    }
+
+    function renderNotifications() {
+      const container = document.getElementById("live-notif-list");
+      container.innerHTML = appState.notifications.length ? appState.notifications.map(n => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-base text-slate-900 truncate">${n.title}</h4>
+            <span class="text-xs text-slate-400 shrink-0">${n.time}</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">${n.desc}</p>
+          ${(n.waTechLink || n.waCoordLink) ? `
+            <div class="flex items-center gap-2 pt-1">
+              ${n.waTechLink ? `<a href="${n.waTechLink}" target="_blank" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">WA Tech</a>` : ""}
+              ${n.waCoordLink ? `<a href="${n.waCoordLink}" target="_blank" class="px-3.5 py-2 rounded-lg bg-[#0B132B] text-white text-xs font-bold">WA Coord</a>` : ""}
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : `<div class="text-center text-base text-slate-500 py-10">No live alerts.</div>`;
+    }
+
+    function updateBadges() {
+      const openCount = appState.downcalls.filter(d => d.status === "Open" || d.status === "Pending Verification").length;
+      const resolvedCount = appState.downcalls.filter(d => d.status === "Resolved").length;
+      const pmCount = appState.pmList.filter(p => p.status !== "Completed").length;
+      const clCount = appState.cleaningList.filter(c => c.status !== "Cleaned" && c.status !== "Completed").length;
+      const unread = appState.notifications.filter(n => n.unread).length;
+
+      document.getElementById("badge-downcalls").textContent = openCount;
+      document.getElementById("mob-badge-downcalls").textContent = openCount;
+      document.getElementById("badge-pm").textContent = pmCount;
+      document.getElementById("badge-cleaning").textContent = clCount;
+      document.getElementById("kpi-downcalls").textContent = openCount;
+      document.getElementById("kpi-pm").textContent = pmCount;
+      document.getElementById("kpi-cleaning").textContent = clCount;
+      const kpiResEl = document.getElementById("kpi-resolved");
+      if (kpiResEl) kpiResEl.textContent = resolvedCount;
+      document.getElementById("desk-notif-count").textContent = unread || appState.notifications.length;
+      document.getElementById("mob-notif-count").textContent = unread || appState.notifications.length;
+    }
+
+    // --- NAVIGATION & DRAWER ---
+    const pageTitles = {
+      dashboard: ["O&M Service Dashboard", "Role-secured O&M operations, editable alarms & live WhatsApp alerts"],
+      downcalls: ["Active Downcalls & Site Complaints", "Edit complaint details, mark False Alarms, and send WhatsApp alerts"],
+      pm: ["Preventive Maintenance (PM)", "In-house technician maintenance schedules (Anandu Krishnan & Visakh)"],
+      cleaning: ["Panel Cleaning (3rd Party)", "Outsourced panel washing tracker with editable 3rd-party vendors"],
+      team: ["Admin, Passwords & WA Settings", "Manage user passwords, Coordinator settings, Technicians & 3rd Party Vendors"],
+      portal: ["Site / Customer Portal", "Self-service fault reporting form that triggers live CRM alerts"]
+    };
+
+    window.switchTab = function (tabId) {
+      if (tabId === "team" && !currentUser?.isAdmin) {
+        showToast("Admin Access Required");
+        return;
+      }
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("bg-white/10", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("text-slate-300", !active);
+      });
+
+      document.querySelectorAll(".mob-nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("text-[#0B132B]", active);
+        btn.classList.toggle("font-bold", active);
+        btn.classList.toggle("text-slate-500", !active);
+      });
+
+      const [t, s] = pageTitles[tabId] || pageTitles.dashboard;
+      document.getElementById("page-title").textContent = t;
+      document.getElementById("page-subtitle").textContent = s;
+    };
+
+    window.toggleNotificationDrawer = function () {
+      const d = document.getElementById("notif-drawer");
+      const b = document.getElementById("notif-drawer-backdrop");
+      const hidden = d.classList.contains("hidden");
+      if (hidden) {
+        appState.notifications.forEach(n => n.unread = false);
+        saveState();
+        renderNotifications();
+        d.classList.remove("hidden");
+        b.classList.remove("hidden");
+      } else {
+        d.classList.add("hidden");
+        b.classList.add("hidden");
+      }
+    };
+
+    window.clearLiveNotifications = async function () {
+      appState.notifications = [];
+      await saveState();
+      renderNotifications();
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    window.copyPortalUrl = function () {
+      const tmp = document.createElement("input");
+      tmp.value = window.location.href;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+      showToast("Portal Link Copied");
+    };
+
+    window.showToast = function (msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-text").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    };
+
+    function renderAll() {
+      renderTeam();
+      renderDowncalls();
+      renderPm();
+      renderCleaning();
+      renderNotifications();
+      updateBadges();
+      updateModeAndSoundUI();
+    }
+
+    window.onload = function () {
+      initCloudSync();
+    };
+  </script>
+</body>
+</html>
